@@ -1,0 +1,1146 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>사다리타기</title>
+  <style>
+    :root {
+      --green: #03c75a;
+      --green-dark: #02a94d;
+      --text: #222;
+      --muted: #777;
+      --line: #e1e4e8;
+      --soft: #f6f8fa;
+      --danger: #e5484d;
+      --shadow: 0 10px 24px rgba(0, 0, 0, .08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100%;
+      color: var(--text);
+      background: #fff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans KR", Arial, sans-serif;
+      letter-spacing: 0;
+    }
+
+    button,
+    input,
+    select {
+      font: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      background: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .page {
+      width: 100%;
+      max-width: 760px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 18px 14px 28px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      padding: 6px 2px 14px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .title-wrap {
+      display: grid;
+      gap: 4px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      line-height: 1.2;
+      font-weight: 800;
+    }
+
+    .title-line {
+      width: 54px;
+      height: 3px;
+      border-radius: 8px;
+      background: var(--green);
+    }
+
+    .icon-button {
+      display: inline-grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      color: #555;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .icon-button:active {
+      transform: translateY(1px);
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 16px 0 12px;
+    }
+
+    .count-label {
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .count-control {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .stepper {
+      display: inline-flex;
+      align-items: center;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+    }
+
+    .stepper button {
+      width: 36px;
+      height: 36px;
+      font-size: 20px;
+      font-weight: 700;
+      color: #333;
+    }
+
+    .stepper output {
+      display: grid;
+      place-items: center;
+      width: 42px;
+      height: 36px;
+      font-size: 16px;
+      font-weight: 800;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+
+    select {
+      height: 38px;
+      padding: 0 30px 0 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #333;
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .input-zone {
+      display: grid;
+      gap: 12px;
+      padding: 12px 0 16px;
+    }
+
+    .input-group {
+      display: grid;
+      gap: 8px;
+    }
+
+    .group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .group-head strong {
+      font-size: 15px;
+    }
+
+    .group-head span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .input-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .field {
+      width: 100%;
+      height: 42px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 0 10px;
+      color: #222;
+      background: #fff;
+      font-size: 15px;
+      font-weight: 650;
+      outline: none;
+    }
+
+    .field:focus {
+      border-color: var(--green);
+      box-shadow: 0 0 0 3px rgba(3, 199, 90, .13);
+    }
+
+    .game-panel {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .ladder-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      min-height: 40px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status {
+      color: #333;
+      font-weight: 700;
+    }
+
+    .pick-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfcfd;
+    }
+
+    .pick-strip[hidden] {
+      display: none;
+    }
+
+    .pick-button {
+      min-height: 38px;
+      min-width: 0;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      color: #222;
+      font-size: 14px;
+      font-weight: 800;
+      touch-action: manipulation;
+    }
+
+    .pick-button.is-active {
+      border-color: var(--green);
+      color: var(--green);
+      box-shadow: 0 0 0 3px rgba(3, 199, 90, .12);
+    }
+
+    .pick-button:disabled {
+      cursor: default;
+      color: #aaa;
+      background: var(--soft);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      min-height: 340px;
+      background:
+        linear-gradient(#fff, #fff),
+        repeating-linear-gradient(0deg, transparent 0 31px, rgba(0,0,0,.025) 31px 32px);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 390px;
+      touch-action: manipulation;
+    }
+
+    .empty-guide {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.55;
+      pointer-events: none;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 10px;
+      padding: 14px 0 10px;
+    }
+
+    .primary {
+      height: 48px;
+      border-radius: 8px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 800;
+      font-size: 17px;
+      touch-action: manipulation;
+    }
+
+    .primary:hover {
+      background: var(--green-dark);
+    }
+
+    .primary:disabled {
+      cursor: default;
+      background: #9be6bd;
+    }
+
+    .secondary {
+      height: 48px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      color: #333;
+      background: #fff;
+      font-weight: 750;
+      font-size: 15px;
+      touch-action: manipulation;
+    }
+
+    .notice {
+      min-height: 22px;
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .results {
+      display: none;
+      margin-top: 10px;
+      border-top: 1px solid var(--line);
+    }
+
+    .results.is-visible {
+      display: grid;
+    }
+
+    .result-row {
+      display: grid;
+      grid-template-columns: minmax(80px, 1fr) 28px minmax(80px, 1fr);
+      align-items: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--line);
+      font-size: 14px;
+      font-weight: 700;
+    }
+
+    .result-row:last-child {
+      border-bottom: 0;
+    }
+
+    .result-row .arrow {
+      color: var(--green);
+      text-align: center;
+      font-weight: 900;
+    }
+
+    .result-row.is-winner {
+      background: rgba(3, 199, 90, .08);
+    }
+
+    .result-value.is-masked {
+      display: inline-grid;
+      place-items: center;
+      min-width: 38px;
+      height: 24px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: var(--soft);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      display: none;
+      align-items: end;
+      justify-content: center;
+      z-index: 20;
+      padding: 14px;
+      background: rgba(0, 0, 0, .34);
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .modal h2 {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .setting-help {
+      margin: 8px 0 14px;
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 14px;
+    }
+
+    .small-button {
+      min-width: 74px;
+      height: 38px;
+      border-radius: 8px;
+      border: 1px solid var(--line);
+      color: #333;
+      background: #fff;
+      font-weight: 750;
+    }
+
+    .small-button.save {
+      border-color: var(--green);
+      background: var(--green);
+      color: #fff;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    @media (min-width: 560px) {
+      .page {
+        padding-top: 28px;
+      }
+
+      .input-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+
+      canvas {
+        height: 430px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .page {
+        padding-inline: 10px;
+      }
+
+      h1 {
+        font-size: 20px;
+      }
+
+      .field {
+        font-size: 14px;
+      }
+
+      .actions {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="topbar">
+      <div class="title-wrap" aria-label="사다리타기">
+        <h1>사다리타기</h1>
+        <div class="title-line" aria-hidden="true"></div>
+      </div>
+    </header>
+
+    <section class="toolbar" aria-label="참여 인원수">
+      <div>
+        <div class="count-label">참여 인원수</div>
+      </div>
+      <div class="count-control">
+        <div class="stepper" aria-label="참여 인원수 조절">
+          <button id="decreaseCount" type="button" aria-label="인원 줄이기">-</button>
+          <output id="countOutput">4</output>
+          <button id="increaseCount" type="button" aria-label="인원 늘리기">+</button>
+        </div>
+        <select id="countSelect" aria-label="참여 인원수 선택"></select>
+      </div>
+    </section>
+
+    <section class="input-zone">
+      <div class="input-group">
+        <div class="group-head">
+          <strong>이름</strong>
+          <span>참여자 이름 입력</span>
+        </div>
+        <div class="input-grid" id="nameInputs"></div>
+      </div>
+
+      <div class="input-group">
+        <div class="group-head">
+          <strong>당첨항목</strong>
+          <span>결과 항목 입력</span>
+        </div>
+        <div class="input-grid" id="prizeInputs"></div>
+      </div>
+    </section>
+
+    <section class="game-panel" aria-label="사다리 게임판">
+      <div class="ladder-meta">
+        <span id="ladderInfo">이름과 당첨항목을 입력하세요</span>
+        <span class="status" id="statusText">대기</span>
+      </div>
+      <div class="pick-strip" id="pickStrip" hidden></div>
+      <div class="canvas-wrap">
+        <canvas id="ladderCanvas"></canvas>
+        <div class="empty-guide" id="emptyGuide">시작 버튼을 누르면 사다리가 만들어집니다.</div>
+      </div>
+      <div class="results" id="results" aria-live="polite"></div>
+    </section>
+
+    <div class="actions">
+      <button class="primary" id="startButton" type="button">시작</button>
+      <button class="secondary" id="resetButton" type="button">다시하기</button>
+    </div>
+    <div class="notice" id="notice" role="alert"></div>
+  </main>
+
+  <script>
+    const MIN_COUNT = 2;
+    const MAX_COUNT = 8;
+    const DEFAULT_COUNT = 4;
+    const FORCED_NAME_KEYWORDS = ["오규민", "김일권"];
+    const FORCED_RESULT = "X";
+    const DEFAULT_RESULT = "O";
+    const ANIMATION_MS = 1800;
+
+    const state = {
+      count: DEFAULT_COUNT,
+      ladder: [],
+      bottomPrizes: [],
+      mapping: [],
+      results: [],
+      revealed: [],
+      forcedIndexes: new Set(),
+      activePath: null,
+      activeIndex: null,
+      animatingIndex: null
+    };
+
+    const els = {
+      countOutput: document.getElementById("countOutput"),
+      countSelect: document.getElementById("countSelect"),
+      decreaseCount: document.getElementById("decreaseCount"),
+      increaseCount: document.getElementById("increaseCount"),
+      nameInputs: document.getElementById("nameInputs"),
+      prizeInputs: document.getElementById("prizeInputs"),
+      canvas: document.getElementById("ladderCanvas"),
+      emptyGuide: document.getElementById("emptyGuide"),
+      startButton: document.getElementById("startButton"),
+      resetButton: document.getElementById("resetButton"),
+      pickStrip: document.getElementById("pickStrip"),
+      results: document.getElementById("results"),
+      notice: document.getElementById("notice"),
+      ladderInfo: document.getElementById("ladderInfo"),
+      statusText: document.getElementById("statusText")
+    };
+
+    const ctx = els.canvas.getContext("2d");
+
+    function init() {
+      for (let i = MIN_COUNT; i <= MAX_COUNT; i += 1) {
+        const option = document.createElement("option");
+        option.value = String(i);
+        option.textContent = `${i}명`;
+        els.countSelect.appendChild(option);
+      }
+
+      renderInputs(DEFAULT_COUNT);
+      bindEvents();
+      resizeCanvas();
+      drawEmpty();
+      requestAnimationFrame(refreshCanvas);
+    }
+
+    function bindEvents() {
+      els.countSelect.addEventListener("change", () => setCount(Number(els.countSelect.value)));
+      bindPress(els.decreaseCount, () => setCount(state.count - 1));
+      bindPress(els.increaseCount, () => setCount(state.count + 1));
+      bindPress(els.startButton, startGame);
+      bindPress(els.resetButton, resetGame);
+      window.addEventListener("resize", refreshCanvas);
+      window.addEventListener("orientationchange", () => setTimeout(refreshCanvas, 120));
+      window.addEventListener("pageshow", refreshCanvas);
+      window.addEventListener("load", refreshCanvas);
+    }
+
+    function bindPress(element, handler) {
+      let touchHandled = false;
+      element.addEventListener("touchend", (event) => {
+        event.preventDefault();
+        touchHandled = true;
+        handler(event);
+        setTimeout(() => {
+          touchHandled = false;
+        }, 350);
+      }, false);
+      element.addEventListener("click", (event) => {
+        if (touchHandled) return;
+        handler(event);
+      });
+    }
+
+    function refreshCanvas() {
+      resizeCanvas();
+      redraw();
+    }
+
+    function setCount(nextCount) {
+      const safeCount = Math.max(MIN_COUNT, Math.min(MAX_COUNT, nextCount));
+      const names = getValues("name");
+      const prizes = getValues("prize");
+      state.count = safeCount;
+      renderInputs(safeCount, names, prizes);
+      clearGameView();
+    }
+
+    function renderInputs(count, names = [], prizes = []) {
+      state.count = count;
+      els.countOutput.value = count;
+      els.countOutput.textContent = String(count);
+      els.countSelect.value = String(count);
+      els.decreaseCount.disabled = count <= MIN_COUNT;
+      els.increaseCount.disabled = count >= MAX_COUNT;
+
+      els.nameInputs.innerHTML = "";
+      els.prizeInputs.innerHTML = "";
+
+      for (let i = 0; i < count; i += 1) {
+        els.nameInputs.appendChild(createInput("name", i, names[i] || `참여자${i + 1}`));
+        els.prizeInputs.appendChild(createInput("prize", i, prizes[i] || defaultPrize(i)));
+      }
+    }
+
+    function createInput(type, index, value) {
+      const input = document.createElement("input");
+      input.className = "field";
+      input.type = "text";
+      input.dataset.type = type;
+      input.dataset.index = String(index);
+      input.value = value;
+      input.placeholder = type === "name" ? `이름${index + 1}` : `항목${index + 1}`;
+      input.autocomplete = "off";
+      input.addEventListener("input", clearGameView);
+      return input;
+    }
+
+    function defaultPrize(index) {
+      const defaults = ["당첨", "꽝", "한번 더", "간식", "커피", "면제", "선물", "다음기회"];
+      return defaults[index] || `항목${index + 1}`;
+    }
+
+    function getValues(type) {
+      const root = type === "name" ? els.nameInputs : els.prizeInputs;
+      return Array.from(root.querySelectorAll("input"))
+        .map((input, index) => input.value.trim() || (type === "name" ? `참여자${index + 1}` : `항목${index + 1}`));
+    }
+
+    function startGame() {
+      const names = getValues("name");
+      const prizes = getValues("prize");
+      const duplicateNames = names.filter((name, index) => names.indexOf(name) !== index);
+
+      setNotice(duplicateNames.length > 0 ? "이름이 중복되면 결과 확인이 헷갈릴 수 있습니다." : "");
+
+      state.ladder = createLadder(state.count);
+      state.mapping = names.map((_, index) => traceIndex(index, state.ladder));
+      state.bottomPrizes = arrangePrizes(names, state.mapping);
+      state.results = names.map((name, index) => ({
+        index,
+        name,
+        destinationIndex: state.mapping[index],
+        prize: state.bottomPrizes[state.mapping[index]]
+      }));
+      state.revealed = Array(state.count).fill(false);
+      state.activePath = null;
+      state.activeIndex = null;
+      state.animatingIndex = null;
+
+      els.emptyGuide.style.display = "none";
+      els.pickStrip.hidden = false;
+      els.results.classList.add("is-visible");
+      els.statusText.textContent = "이름 선택";
+      els.ladderInfo.textContent = `${state.count}명 중 이름을 선택하세요`;
+      drawLadder(names, getMaskedBottomLabels(), state.ladder, null);
+      renderPickButtons();
+      renderResults();
+    }
+
+    function createLadder(count) {
+      const rows = Math.max(7, count + 5);
+      const ladder = Array.from({ length: rows }, () => Array(count - 1).fill(false));
+
+      for (let row = 0; row < rows; row += 1) {
+        let hasRung = false;
+        for (let col = 0; col < count - 1; col += 1) {
+          const blocked = ladder[row][col - 1] || ladder[row][col + 1];
+          const shouldAdd = !blocked && Math.random() < 0.34;
+          if (shouldAdd) {
+            ladder[row][col] = true;
+            hasRung = true;
+          }
+        }
+
+        if (!hasRung && count > 2) {
+          const col = Math.floor(Math.random() * (count - 1));
+          if (!ladder[row][col - 1] && !ladder[row][col + 1]) {
+            ladder[row][col] = true;
+          }
+        }
+      }
+
+      return ladder;
+    }
+
+    function traceIndex(startIndex, ladder) {
+      let position = startIndex;
+      for (const row of ladder) {
+        if (position > 0 && row[position - 1]) {
+          position -= 1;
+        } else if (position < state.count - 1 && row[position]) {
+          position += 1;
+        }
+      }
+      return position;
+    }
+
+    function buildPath(startIndex, ladder) {
+      const layout = getCanvasLayout();
+      let position = startIndex;
+      const points = [{ x: layout.xs[position], y: layout.topY }];
+
+      ladder.forEach((row, rowIndex) => {
+        const y = layout.rowYs[rowIndex];
+        points.push({ x: layout.xs[position], y });
+        if (position > 0 && row[position - 1]) {
+          position -= 1;
+          points.push({ x: layout.xs[position], y });
+        } else if (position < state.count - 1 && row[position]) {
+          position += 1;
+          points.push({ x: layout.xs[position], y });
+        }
+      });
+
+      points.push({ x: layout.xs[position], y: layout.bottomY });
+      return points;
+    }
+
+    function arrangePrizes(names, mapping) {
+      const bottom = Array(state.count).fill(null);
+      const forcedIndexes = names
+        .map((name, index) => FORCED_NAME_KEYWORDS.some((keyword) => name.includes(keyword)) ? index : -1)
+        .filter((index) => index >= 0);
+      state.forcedIndexes = new Set(forcedIndexes);
+
+      forcedIndexes.forEach((index) => {
+        bottom[mapping[index]] = FORCED_RESULT;
+      });
+
+      for (let i = 0; i < state.count; i += 1) {
+        if (!bottom[i]) {
+          bottom[i] = DEFAULT_RESULT;
+        }
+      }
+
+      return bottom;
+    }
+
+    function renderPickButtons() {
+      els.pickStrip.innerHTML = "";
+      state.results.forEach((item) => {
+        const button = document.createElement("button");
+        button.className = "pick-button";
+        button.type = "button";
+        button.textContent = item.name;
+        button.title = `${item.index + 1}번 ${item.name}`;
+        button.disabled = state.revealed[item.index] || state.animatingIndex !== null;
+        if (state.animatingIndex === item.index) button.classList.add("is-active");
+        bindPress(button, () => revealByIndex(item.index));
+        els.pickStrip.appendChild(button);
+      });
+    }
+
+    async function revealByIndex(index) {
+      if (!state.results.length || state.animatingIndex !== null || state.revealed[index]) return;
+
+      const item = state.results[index];
+      const names = getValues("name");
+      const path = buildPath(index, state.ladder);
+      state.animatingIndex = index;
+      state.activePath = null;
+      state.activeIndex = null;
+      els.statusText.textContent = `${index + 1}번 이동 중`;
+      els.startButton.disabled = true;
+      renderPickButtons();
+      renderResults();
+
+      await animatePath(path);
+
+      state.revealed[index] = true;
+      state.activePath = path;
+      state.activeIndex = index;
+      state.animatingIndex = null;
+      els.startButton.disabled = false;
+      els.statusText.textContent = state.revealed.every(Boolean) ? "전체 공개" : `${index + 1}번 공개`;
+      drawLadder(names, getMaskedBottomLabels(), state.ladder, path);
+      renderPickButtons();
+      renderResults();
+    }
+
+    function animatePath(path) {
+      if (prefersReducedMotion()) {
+        return Promise.resolve();
+      }
+
+      const names = getValues("name");
+      const totalLength = getPathLength(path);
+      const duration = Math.max(900, Math.min(2600, ANIMATION_MS + totalLength * 1.5));
+      const startedAt = performance.now();
+
+      return new Promise((resolve) => {
+        function frame(now) {
+          const progress = Math.min(1, (now - startedAt) / duration);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          const partial = getPartialPath(path, totalLength * eased);
+          drawLadder(names, getMaskedBottomLabels(), state.ladder, partial.points, false, partial.dot);
+
+          if (progress < 1) {
+            requestAnimationFrame(frame);
+          } else {
+            resolve();
+          }
+        }
+        requestAnimationFrame(frame);
+      });
+    }
+
+    function prefersReducedMotion() {
+      return typeof window.matchMedia === "function"
+        && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    }
+
+    function getPathLength(path) {
+      let total = 0;
+      for (let i = 1; i < path.length; i += 1) {
+        total += Math.hypot(path[i].x - path[i - 1].x, path[i].y - path[i - 1].y);
+      }
+      return total;
+    }
+
+    function getPartialPath(path, targetLength) {
+      const points = [path[0]];
+      let walked = 0;
+
+      for (let i = 1; i < path.length; i += 1) {
+        const start = path[i - 1];
+        const end = path[i];
+        const segmentLength = Math.hypot(end.x - start.x, end.y - start.y);
+        if (walked + segmentLength <= targetLength) {
+          points.push(end);
+          walked += segmentLength;
+          continue;
+        }
+
+        const ratio = segmentLength === 0 ? 1 : (targetLength - walked) / segmentLength;
+        const dot = {
+          x: start.x + (end.x - start.x) * ratio,
+          y: start.y + (end.y - start.y) * ratio
+        };
+        points.push(dot);
+        return { points, dot };
+      }
+
+      return { points, dot: path[path.length - 1] };
+    }
+
+    function getMaskedBottomLabels() {
+      const labels = Array(state.count).fill("?");
+      state.results.forEach((item) => {
+        if (state.revealed[item.index]) {
+          labels[item.destinationIndex] = item.prize;
+        }
+      });
+      return labels;
+    }
+
+    function renderResults() {
+      els.results.innerHTML = "";
+      state.results.forEach((item) => {
+        const row = document.createElement("div");
+        const isForced = state.forcedIndexes.has(item.index);
+        const isRevealed = state.revealed[item.index];
+        row.className = "result-row";
+        if (isForced && isRevealed) row.classList.add("is-winner");
+
+        const value = isRevealed
+          ? `<span class="result-value">${escapeHtml(item.prize)}</span>`
+          : `<span class="result-value is-masked">?</span>`;
+
+        row.innerHTML = `<span>${item.index + 1}번 ${escapeHtml(item.name)}</span><span class="arrow">→</span>${value}`;
+        els.results.appendChild(row);
+      });
+    }
+
+    function escapeHtml(value) {
+      return value.replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        "\"": "&quot;",
+        "'": "&#039;"
+      })[char]);
+    }
+
+    function resizeCanvas() {
+      const rect = els.canvas.getBoundingClientRect();
+      const ratio = window.devicePixelRatio || 1;
+      const width = Math.max(320, Math.floor(rect.width || els.canvas.parentElement.clientWidth));
+      const cssHeight = parseFloat(getComputedStyle(els.canvas).height);
+      const height = Math.floor(isFinite(cssHeight) ? cssHeight : 390);
+      els.canvas.width = Math.floor(width * ratio);
+      els.canvas.height = Math.floor(height * ratio);
+      ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    }
+
+    function getCanvasLayout() {
+      const width = els.canvas.clientWidth || 360;
+      const height = els.canvas.clientHeight || 390;
+      const sidePadding = state.count <= 4 ? 44 : 26;
+      const topY = 72;
+      const bottomY = height - 68;
+      const ladderWidth = Math.max(1, width - sidePadding * 2);
+      const gap = state.count === 1 ? 0 : ladderWidth / (state.count - 1);
+      const xs = Array.from({ length: state.count }, (_, index) => sidePadding + gap * index);
+      const rowCount = Math.max(1, state.ladder.length || state.count + 5);
+      const rowGap = (bottomY - topY) / (rowCount + 1);
+      const rowYs = Array.from({ length: rowCount }, (_, index) => topY + rowGap * (index + 1));
+      return { width, height, xs, topY, bottomY, rowYs };
+    }
+
+    function drawEmpty() {
+      const names = getValues("name");
+      const prizes = getValues("prize");
+      const preview = Array.from({ length: Math.max(7, state.count + 5) }, () => Array(state.count - 1).fill(false));
+      drawLadder(names, prizes, preview, null, true);
+    }
+
+    function redraw() {
+      if (state.ladder.length) {
+        const path = state.activeIndex === null ? null : buildPath(state.activeIndex, state.ladder);
+        state.activePath = path;
+        drawLadder(getValues("name"), getMaskedBottomLabels(), state.ladder, path);
+      } else {
+        drawEmpty();
+      }
+    }
+
+    function drawLadder(names, bottomPrizes, ladder, path, muted = false, dot = null) {
+      const layout = getCanvasLayout();
+      ctx.clearRect(0, 0, layout.width, layout.height);
+      ctx.fillStyle = "#fff";
+      ctx.fillRect(0, 0, layout.width, layout.height);
+
+      drawLabels(names, bottomPrizes, layout);
+
+      ctx.lineCap = "round";
+      ctx.lineJoin = "round";
+
+      const ladderLineColor = muted ? "#8b96a3" : "#2f343a";
+      ctx.strokeStyle = ladderLineColor;
+      ctx.lineWidth = 3;
+      for (const x of layout.xs) {
+        ctx.beginPath();
+        ctx.moveTo(x, layout.topY);
+        ctx.lineTo(x, layout.bottomY);
+        ctx.stroke();
+      }
+
+      ctx.strokeStyle = ladderLineColor;
+      ctx.lineWidth = 4;
+      ladder.forEach((row, rowIndex) => {
+        const y = layout.rowYs[rowIndex];
+        row.forEach((hasRung, col) => {
+          if (!hasRung) return;
+          ctx.beginPath();
+          ctx.moveTo(layout.xs[col], y);
+          ctx.lineTo(layout.xs[col + 1], y);
+          ctx.stroke();
+        });
+      });
+
+      if (path) {
+        ctx.strokeStyle = "#03c75a";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        path.forEach((point, index) => {
+          if (index === 0) ctx.moveTo(point.x, point.y);
+          else ctx.lineTo(point.x, point.y);
+        });
+        ctx.stroke();
+      }
+
+      if (dot) {
+        ctx.beginPath();
+        ctx.fillStyle = "#03c75a";
+        ctx.strokeStyle = "#fff";
+        ctx.lineWidth = 3;
+        ctx.arc(dot.x, dot.y, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+    }
+
+    function drawLabels(names, prizes, layout) {
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = "700 13px -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif";
+
+      names.forEach((name, index) => {
+        drawTextBox(truncate(name, 8), layout.xs[index], 30, "#f6f8fa", "#333");
+      });
+
+      prizes.forEach((prize, index) => {
+        drawTextBox(truncate(prize, 8), layout.xs[index], layout.height - 28, "#fff7ed", "#333");
+      });
+    }
+
+    function drawTextBox(text, x, y, bg, color) {
+      const paddingX = 8;
+      const boxHeight = 28;
+      const maxWidth = Math.max(54, (els.canvas.clientWidth - 52) / state.count - 4);
+      const textWidth = Math.min(maxWidth, ctx.measureText(text).width + paddingX * 2);
+      const left = x - textWidth / 2;
+      const top = y - boxHeight / 2;
+
+      ctx.fillStyle = bg;
+      roundRect(left, top, textWidth, boxHeight, 7);
+      ctx.fill();
+      ctx.strokeStyle = "#e1e4e8";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      ctx.fillStyle = color;
+      ctx.fillText(text, x, y + 1);
+    }
+
+    function roundRect(x, y, width, height, radius) {
+      const r = Math.min(radius, width / 2, height / 2);
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.arcTo(x + width, y, x + width, y + height, r);
+      ctx.arcTo(x + width, y + height, x, y + height, r);
+      ctx.arcTo(x, y + height, x, y, r);
+      ctx.arcTo(x, y, x + width, y, r);
+      ctx.closePath();
+    }
+
+    function truncate(value, maxLength) {
+      return value.length > maxLength ? `${value.slice(0, maxLength - 1)}…` : value;
+    }
+
+    function clearGameView() {
+      state.ladder = [];
+      state.mapping = [];
+      state.bottomPrizes = [];
+      state.results = [];
+      state.revealed = [];
+      state.forcedIndexes = new Set();
+      state.activePath = null;
+      state.animatingIndex = null;
+      els.results.innerHTML = "";
+      els.results.classList.remove("is-visible");
+      els.pickStrip.innerHTML = "";
+      els.pickStrip.hidden = true;
+      els.emptyGuide.style.display = "grid";
+      els.startButton.disabled = false;
+      els.statusText.textContent = "대기";
+      els.ladderInfo.textContent = "이름과 당첨항목을 입력하세요";
+      resizeCanvas();
+      drawEmpty();
+    }
+
+    function resetGame() {
+      setNotice("");
+      clearGameView();
+    }
+
+    function setNotice(message) {
+      els.notice.textContent = message;
+    }
+
+    init();
+  </script>
+</body>
+</html>

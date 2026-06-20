@@ -1,0 +1,7 @@
+- [/] GitHub push 및 Cloudflare 배포
+  - [x] 현재 폴더와 파일 목록 확인
+  - [x] 민감정보 포함 여부 확인
+  - [/] `.gitignore` 생성
+  - [ ] Git 저장소 초기화 및 commit(커밋)
+  - [ ] remote repository(원격 저장소) 확인 후 push(푸시)
+  - [ ] Cloudflare 배포

@@ -1,0 +1,15 @@
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*secret*
+*token*
+*password*
+node_modules/
+dist/
+build/
+.wrangler/
+.DS_Store
+Thumbs.db
