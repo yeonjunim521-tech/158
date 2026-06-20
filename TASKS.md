@@ -3,7 +3,7 @@
   - [x] 민감정보 포함 여부 확인
   - [x] `.gitignore` 생성
   - [x] Git 저장소 초기화 및 commit(커밋)
-  - [/] GitHub Pages workflow(자동 배포 규칙) 추가
-  - [ ] remote repository(원격 저장소) 연결
+  - [x] GitHub Pages workflow(자동 배포 규칙) 추가
+  - [/] remote repository(원격 저장소) 연결 권한 대기
   - [ ] GitHub에 push(푸시)
   - [ ] GitHub Actions 배포 상태 확인
