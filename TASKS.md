@@ -1,7 +1,9 @@
-- [/] GitHub push 및 Cloudflare 배포
+- [/] GitHub push 및 GitHub Pages 배포
   - [x] 현재 폴더와 파일 목록 확인
   - [x] 민감정보 포함 여부 확인
   - [x] `.gitignore` 생성
   - [x] Git 저장소 초기화 및 commit(커밋)
-  - [/] remote repository(원격 저장소) 없음으로 push(푸시) 대기
-  - [/] Cloudflare 인증 만료/권한 부족으로 배포 대기
+  - [/] GitHub Pages workflow(자동 배포 규칙) 추가
+  - [ ] remote repository(원격 저장소) 연결
+  - [ ] GitHub에 push(푸시)
+  - [ ] GitHub Actions 배포 상태 확인
